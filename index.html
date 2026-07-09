@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<title>Rodízio — Arraiá</title>
+<style>
+  :root{
+    --chita-red:#B8362E;
+    --chita-red-dark:#8C2621;
+    --milho:#E8A33D;
+    --milho-light:#F6D98A;
+    --noite:#2B1F1A;
+    --creme:#FBF3E3;
+    --verde-mata:#4C6B4F;
+    --linha:#D9C6A3;
+    --livre:#4C6B4F;
+    --ocupado:#B8362E;
+    --parcial:#C98A2C;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--creme);
+    background-image:
+      radial-gradient(circle at 1px 1px, rgba(184,54,46,0.07) 1px, transparent 1px);
+    background-size: 18px 18px;
+    font-family: 'Georgia', 'Iowan Old Style', serif;
+    color:var(--noite);
+    padding-bottom:60px;
+  }
+  .bandeirinhas{
+    display:flex;
+    justify-content:center;
+    overflow:hidden;
+    height:34px;
+    margin-bottom:-4px;
+  }
+  .bandeirinhas span{
+    width:0;height:0;
+    border-left:17px solid transparent;
+    border-right:17px solid transparent;
+    border-top:26px solid var(--chita-red);
+    margin:0 1px;
+    flex-shrink:0;
+  }
+  .bandeirinhas span:nth-child(3n+1){border-top-color:var(--milho);}
+  .bandeirinhas span:nth-child(3n+2){border-top-color:var(--verde-mata);}
+
+  header{
+    text-align:center;
+    padding:18px 20px 26px;
+  }
+  header h1{
+    font-family:'Georgia', serif;
+    font-weight:700;
+    font-size:2.6em;
+    letter-spacing:1px;
+    color:var(--chita-red-dark);
+    margin:0 0 4px;
+    text-shadow:1px 1px 0 var(--milho-light);
+  }
+  header p{
+    margin:0;
+    color:#6b5a44;
+    font-style:italic;
+    font-size:1.05em;
+  }
+
+  .wrap{max-width:1100px;margin:0 auto;padding:0 18px;}
+
+  .stat-strip{
+    display:flex;
+    gap:14px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:24px 0 8px;
+  }
+  .stat{
+    background:var(--noite);
+    color:var(--creme);
+    padding:10px 20px;
+    border-radius:3px;
+    font-size:0.85em;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    border-bottom:3px solid var(--milho);
+  }
+  .stat b{font-size:1.3em;font-family:Georgia,serif;color:var(--milho-light);}
+
+  section.card{
+    background:#fff;
+    border:1px solid var(--linha);
+    border-radius:6px;
+    margin:26px 0;
+    padding:22px 24px 26px;
+    box-shadow:0 3px 0 var(--linha);
+    position:relative;
+  }
+  section.card::before{
+    content:'';
+    position:absolute;
+    top:-1px;left:22px;right:22px;
+    height:6px;
+    background:repeating-linear-gradient(90deg, var(--chita-red) 0 10px, var(--milho) 10px 20px, var(--verde-mata) 20px 30px);
+    border-radius:0 0 4px 4px;
+  }
+  h2.section-title{
+    font-size:1.4em;
+    color:var(--chita-red-dark);
+    margin:6px 0 4px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+  }
+  h2.section-title .tag{
+    font-family:Georgia,serif;
+    font-size:0.5em;
+    background:var(--milho-light);
+    color:var(--noite);
+    padding:3px 10px;
+    border-radius:20px;
+    letter-spacing:0.5px;
+    text-transform:uppercase;
+    font-weight:normal;
+  }
+  .sub{color:#7a6a54;font-size:0.92em;margin-bottom:16px;font-style:italic;}
+
+  /* Presence list */
+  .presence-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(150px,1fr));
+    gap:8px;
+  }
+  .chip{
+    border:1px solid var(--linha);
+    border-radius:20px;
+    padding:7px 12px;
+    font-size:0.88em;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    cursor:pointer;
+    user-select:none;
+    transition:all .15s;
+    background:var(--creme);
+  }
+  .chip.checked{background:var(--verde-mata);color:#fff;border-color:var(--verde-mata);}
+  .chip .dot{width:7px;height:7px;border-radius:50%;background:#ccc;flex-shrink:0;}
+  .chip.est1 .dot{background:var(--milho);}
+  .chip.casamento .dot{background:var(--chita-red);}
+  .chip.est1.casamento .dot{background:linear-gradient(90deg,var(--milho) 50%,var(--chita-red) 50%);}
+  .legend{display:flex;gap:18px;flex-wrap:wrap;margin-top:14px;font-size:0.82em;color:#7a6a54;}
+  .legend span{display:flex;align-items:center;gap:6px;}
+  .legend .dot{width:9px;height:9px;border-radius:50%;display:inline-block;}
+
+  /* Timeline */
+  .timeline{position:relative;padding-left:26px;margin-top:10px;}
+  .timeline::before{
+    content:'';
+    position:absolute;left:9px;top:6px;bottom:6px;width:2px;
+    background:repeating-linear-gradient(180deg,var(--linha) 0 6px, transparent 6px 12px);
+  }
+  .tl-item{position:relative;margin-bottom:10px;}
+  .tl-item::before{
+    content:'';
+    position:absolute;left:-26px;top:4px;
+    width:14px;height:14px;border-radius:50%;
+    background:var(--milho);
+    border:2px solid #fff;
+    box-shadow:0 0 0 2px var(--chita-red);
+  }
+  .tl-time{font-weight:bold;color:var(--chita-red-dark);}
+  .tl-desc{color:#555;font-size:0.92em;}
+
+  /* Activity blocks */
+  .slot{
+    border:1px solid var(--linha);
+    border-radius:6px;
+    margin-bottom:16px;
+    overflow:hidden;
+  }
+  .slot-head{
+    background:var(--noite);
+    color:var(--creme);
+    padding:9px 16px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    flex-wrap:wrap;
+    gap:6px;
+  }
+  .slot-head .time{font-weight:bold;color:var(--milho-light);font-size:1.05em;}
+  .avail-count{font-size:0.78em;opacity:0.85;}
+  .slot-body{padding:14px 16px;display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;}
+  .role{
+    background:var(--creme);
+    border:1px solid var(--linha);
+    border-radius:5px;
+    padding:10px 12px;
+  }
+  .role-label{font-size:0.78em;text-transform:uppercase;letter-spacing:0.6px;color:var(--chita-red-dark);font-weight:bold;margin-bottom:6px;}
+  select{
+    width:100%;
+    padding:7px 8px;
+    border-radius:4px;
+    border:1px solid var(--linha);
+    font-family:inherit;
+    font-size:0.95em;
+    background:#fff;
+    color:var(--noite);
+    margin-bottom:6px;
+  }
+  select.fixed{background:var(--milho-light);font-weight:bold;border-color:var(--milho);}
+  select.warn{border-color:var(--ocupado);background:#fbe9e7;}
+  .free-list{
+    font-size:0.78em;
+    color:#7a6a54;
+    margin-top:8px;
+    line-height:1.5;
+  }
+  .free-list b{color:var(--verde-mata);}
+
+  .conflict-banner{
+    background:#fbe9e7;
+    border:1px solid var(--ocupado);
+    color:var(--chita-red-dark);
+    border-radius:5px;
+    padding:10px 14px;
+    font-size:0.88em;
+    margin-top:14px;
+    display:none;
+  }
+  .conflict-banner.show{display:block;}
+
+  footer{
+    text-align:center;
+    color:#8a7a63;
+    font-size:0.85em;
+    margin-top:30px;
+    font-style:italic;
+  }
+
+  @media print{
+    .bandeirinhas{display:none;}
+    body{background:#fff;}
+    select{border:none;background:none;-webkit-appearance:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="bandeirinhas" id="flags"></div>
+
+<header>
+  <h1>🌽 Rodízio do Arraiá 🌽</h1>
+  <p>Painel de organização das atividades — monte, ajuste e confira tudo aqui</p>
+</header>
+
+<div class="wrap">
+
+  <div class="stat-strip">
+    <div class="stat">👥 <b id="statPresentes">16</b> na lista</div>
+    <div class="stat">🕺 <b id="statEst1">8</b> na Estilizada 2</div>
+    <div class="stat">💍 <b id="statCasamento">9</b> no Casamento</div>
+    <div class="stat">🙅 <b id="statNaoDanca">4</b> não dançam</div>
+  </div>
+
+  <!-- ORDEM DO EVENTO -->
+  <section class="card">
+    <h2 class="section-title">Ordem da noite <span class="tag">horários</span></h2>
+    <p class="sub">Apresentações de 20 min, com 10 min de intervalo entre elas</p>
+    <div class="timeline" id="timeline"></div>
+  </section>
+
+  <!-- LISTA DE PRESENÇA -->
+  <section class="card">
+    <h2 class="section-title">Lista de presença <span class="tag" id="tagPresenca">16 pessoas</span></h2>
+    <p class="sub">Clique num nome para marcar/desmarcar presença. As bolinhas mostram em qual quadrilha a pessoa dança.</p>
+    <div class="presence-grid" id="presenceGrid"></div>
+    <div class="legend">
+      <span><span class="dot" style="background:var(--milho)"></span> Dança Estilizada 2</span>
+      <span><span class="dot" style="background:var(--chita-red)"></span> Dança Casamento</span>
+      <span><span class="dot" style="background:linear-gradient(90deg,var(--milho) 50%,var(--chita-red) 50%)"></span> Dança as duas</span>
+      <span><span class="dot" style="background:#ccc"></span> Não dança</span>
+    </div>
+  </section>
+
+  <!-- PASTEL -->
+  <section class="card">
+    <h2 class="section-title">🥟 Barraca do Pastel</h2>
+    <p class="sub">A fritadeira é sempre a Mãe da Kauanny. Cada turno precisa de 2 no caixa e 1 no auxílio.</p>
+    <div id="pastelSlots"></div>
+  </section>
+
+  <!-- TOURO -->
+  <section class="card">
+    <h2 class="section-title">🐂 Touro Mecânico</h2>
+    <p class="sub">Pedro Henrique Fontinelli opera das 19h às 20h30. Depois, revezam 2 pessoas por turno.</p>
+    <div id="touroSlots"></div>
+  </section>
+
+  <!-- ALGODAO DOCE -->
+  <section class="card">
+    <h2 class="section-title">🍬 Algodão Doce</h2>
+    <p class="sub">Uma pessoa no caixa por turno, escolhida livremente entre quem estiver disponível — Rose e Isabela são só sugestões, não fixas.</p>
+    <div id="algodaoSlots"></div>
+  </section>
+
+  <div class="conflict-banner" id="conflictBanner"></div>
+
+  <section class="card">
+    <h2 class="section-title">🙅 Quem não dança em momento algum</h2>
+    <p class="sub">Ficam livres a noite inteira — ótimos curingas pros horários mais apertados</p>
+    <div class="presence-grid" id="freeAllNight"></div>
+  </section>
+
+</div>
+
+<footer>Toque nas setinhas dos selects pra escalar cada pessoa. Tudo salvo só nesta sessão — dá pra imprimir (Ctrl/Cmd+P) quando fechar o rodízio.</footer>
+
+<script>
+// ---------- DATA ----------
+const people = [
+  {name:"Você", est1:false, casamento:false},
+  {name:"JE", est1:false, casamento:false},
+  {name:"Lara Ohana", est1:true, casamento:true},
+  {name:"Ana Beatriz", est1:true, casamento:true},
+  {name:"Cecília", est1:true, casamento:true},
+  {name:"Daniel", est1:false, casamento:true},
+  {name:"Yasmim", est1:false, casamento:true},
+  {name:"Rose", est1:false, casamento:false},
+  {name:"Isabela", est1:false, casamento:false},
+  {name:"Laiara Emanuelly", est1:false, casamento:true},
+  {name:"Rayka", est1:true, casamento:true},
+  {name:"Matheus Rato", est1:false, casamento:true},
+  {name:"Kauanny", est1:true, casamento:true},
+  {name:"Carlos", est1:true, casamento:false},
+  {name:"Lara", est1:true, casamento:false},
+  {name:"Vanessa", est1:true, casamento:false},
+];
+// people not in the presence roster but with fixed jobs
+const FIXED = {maePastel:"Mãe da Kauanny", touro1:"Pedro Henrique Fontinelli"};
+
+// dance windows (minutes from 19:00 = 0)
+const EST1 = [170, 210];       // 21:50 - 22:30 (Estilizada 2, com margem de 10min)
+const CASAMENTO = [140, 180];  // 21:20 - 22:00 (com margem de 10min)
+
+function toMin(hhmm){
+  const [h,m] = hhmm.split(':').map(Number);
+  return (h*60+m) - 19*60;
+}
+function fmt(min){
+  let total = 19*60 + min;
+  let h = Math.floor(total/60), m = total%60;
+  return (h+"").padStart(2,'0')+":"+(m+"").padStart(2,'0');
+}
+
+function overlaps(aStart,aEnd,bStart,bEnd){ return aStart < bEnd && bStart < aEnd; }
+
+function isFreeDuring(person, start, end){
+  if(person.est1 && overlaps(start,end,EST1[0],EST1[1])) return false;
+  if(person.casamento && overlaps(start,end,CASAMENTO[0],CASAMENTO[1])) return false;
+  return true;
+}
+
+// ---------- STATE ----------
+let presentSet = new Set(people.map(p=>p.name)); // all present by default
+let assignments = {}; // key: slotId+roleIndex -> name
+
+// ---------- ORDER OF THE NIGHT (timeline) ----------
+const ordem = [
+  ["20:30","Quadrilha Tradicional"],
+  ["21:00","Quadrilha Estilizada 1"],
+  ["21:30","Casamento"],
+  ["22:00","Quadrilha Estilizada 2"],
+  ["22:30","Quadrilha Noturno"],
+  ["23:00","Quadrilha Servidores"],
+];
+document.getElementById('timeline').innerHTML = ordem.map(([t,d])=>
+  `<div class="tl-item"><span class="tl-time">${t}</span> — <span class="tl-desc">${d}</span></div>`
+).join('');
+
+// bandeirinhas count
+document.getElementById('flags').innerHTML = Array(26).fill('<span></span>').join('');
+
+// ---------- PRESENCE GRID ----------
+function renderPresence(){
+  const grid = document.getElementById('presenceGrid');
+  grid.innerHTML = people.map(p=>{
+    const checked = presentSet.has(p.name) ? 'checked' : '';
+    const cls = (p.est1?'est1 ':'')+(p.casamento?'casamento':'');
+    return `<div class="chip ${cls} ${checked}" data-name="${p.name}">
+      <span class="dot"></span>${p.name}
+    </div>`;
+  }).join('');
+  grid.querySelectorAll('.chip').forEach(chip=>{
+    chip.addEventListener('click', ()=>{
+      const n = chip.dataset.name;
+      if(presentSet.has(n)) presentSet.delete(n); else presentSet.add(n);
+      renderAll();
+    });
+  });
+  document.getElementById('statPresentes').textContent = presentSet.size;
+  document.getElementById('tagPresenca').textContent = presentSet.size + " pessoas";
+}
+
+function renderStats(){
+  const est1People = people.filter(p=>p.est1 && presentSet.has(p.name));
+  const casaPeople = people.filter(p=>p.casamento && presentSet.has(p.name));
+  const naoDanca = people.filter(p=>!p.est1 && !p.casamento && presentSet.has(p.name));
+  document.getElementById('statEst1').textContent = est1People.length;
+  document.getElementById('statCasamento').textContent = casaPeople.length;
+  document.getElementById('statNaoDanca').textContent = naoDanca.length;
+  document.getElementById('freeAllNight').innerHTML = naoDanca.map(p=>
+    `<div class="chip checked" style="cursor:default"><span class="dot"></span>${p.name}</div>`
+  ).join('') || '<span class="sub">Ninguém marcado</span>';
+}
+
+// ---------- AVAILABILITY HELPERS ----------
+function availableNames(start,end, excludeNames=[]){
+  return people
+    .filter(p=>presentSet.has(p.name))
+    .filter(p=>isFreeDuring(p,start,end))
+    .filter(p=>!excludeNames.includes(p.name))
+    .map(p=>p.name);
+}
+
+// currently-taken names at overlapping windows (cross-activity conflict check)
+function takenAt(start,end, ignoreKey){
+  const taken = [];
+  Object.entries(assignments).forEach(([key,val])=>{
+    if(key===ignoreKey || !val) return;
+    const [,, s,e] = key.split('|');
+    if(overlaps(start,end,Number(s),Number(e))){
+      taken.push(val);
+    }
+  });
+  return taken;
+}
+
+// ---------- SLOT DEFINITIONS ----------
+// Pastel: 3 turnos, each needs 2 caixa + 1 auxilio (fritando fixed)
+const pastelSlots = [
+  {id:'pas1', start: toMin("19:00"), end: toMin("20:30"), roles:['Caixa','Caixa','Auxílio']},
+  {id:'pas2', start: toMin("20:30"), end: toMin("21:20"), roles:['Caixa','Caixa','Auxílio']},
+  {id:'pas3', start: toMin("21:20"), end: toMin("21:50"), roles:['Caixa','Caixa','Auxílio']},
+  {id:'pas4', start: toMin("21:50"), end: toMin("22:00"), roles:['Caixa','Caixa','Auxílio']},
+  {id:'pas5', start: toMin("22:00"), end: toMin("22:30"), roles:['Caixa','Caixa','Auxílio']},
+  {id:'pas6', start: toMin("22:30"), end: toMin("23:00"), roles:['Caixa','Caixa','Auxílio']},
+];
+// Touro: turno1 fixed Pedro, then 2 turnos de 2 pessoas
+const touroSlots = [
+  {id:'tou1', start: toMin("19:00"), end: toMin("20:30"), roles:['Operador'], extraOptions:['Pedro Henrique Fontinelli']},
+  {id:'tou2', start: toMin("20:30"), end: toMin("21:30"), roles:['Operador','Operador'], extraOptions:['Pedro Henrique Fontinelli']},
+  {id:'tou3', start: toMin("21:30"), end: toMin("22:30"), roles:['Operador'], extraOptions:['Pedro Henrique Fontinelli']},
+];
+// Algodão doce: 3 turnos, Rose+Isabela fixed + 1 extra
+const algodaoSlots = [
+  {id:'alg1', start: toMin("19:00"), end: toMin("20:30"), roles:['Caixa']},
+  {id:'alg2', start: toMin("20:30"), end: toMin("21:20"), roles:['Caixa']},
+  {id:'alg3', start: toMin("21:20"), end: toMin("21:50"), roles:['Caixa']},
+  {id:'alg4', start: toMin("21:50"), end: toMin("22:00"), roles:['Caixa']},
+  {id:'alg5', start: toMin("22:00"), end: toMin("22:30"), roles:['Caixa']},
+  {id:'alg6', start: toMin("22:30"), end: toMin("23:00"), roles:['Caixa']},
+];
+
+function renderSlotGroup(containerId, slots, icon){
+  const container = document.getElementById(containerId);
+  container.innerHTML = slots.map(slot=>{
+    const availCount = availableNames(slot.start, slot.end).length;
+    const fixedChips = (slot.fixed||[]).map(n=>`<span style="background:var(--milho-light);padding:2px 8px;border-radius:10px;font-size:0.8em;margin-right:4px;">${n}</span>`).join('');
+    const rolesHtml = slot.roles.map((roleName, idx)=>{
+      const key = `${slot.id}|${idx}|${slot.start}|${slot.end}`;
+      const currentVal = assignments[key] || '';
+      const taken = takenAt(slot.start, slot.end, key);
+      const opts = availableNames(slot.start, slot.end, [...(slot.fixed||[])]);
+      const extra = (slot.extraOptions||[]).filter(n=>!opts.includes(n));
+      const allOpts = [...extra, ...opts];
+      const optsWithCurrent = currentVal && !allOpts.includes(currentVal) ? [currentVal, ...allOpts] : allOpts;
+      const isConflict = currentVal && taken.includes(currentVal);
+      return `<div class="role">
+        <div class="role-label">${roleName}</div>
+        <select data-key="${key}" class="${isConflict?'warn':''}">
+          <option value="">— escolher —</option>
+          ${optsWithCurrent.map(n=>`<option value="${n}" ${n===currentVal?'selected':''}>${n}${taken.includes(n)&&n!==currentVal?' ⚠':''}</option>`).join('')}
+        </select>
+      </div>`;
+    }).join('');
+    return `<div class="slot">
+      <div class="slot-head">
+        <span class="time">${fmt(slot.start)} – ${fmt(slot.end)}</span>
+        <span class="avail-count">${fixedChips}👥 ${availCount} livres disponíveis</span>
+      </div>
+      <div class="slot-body">${rolesHtml}</div>
+    </div>`;
+  }).join('');
+
+  container.querySelectorAll('select').forEach(sel=>{
+    sel.addEventListener('change', e=>{
+      assignments[e.target.dataset.key] = e.target.value;
+      renderAll();
+    });
+  });
+}
+
+function checkConflicts(){
+  const banner = document.getElementById('conflictBanner');
+  const conflicts = [];
+  const entries = Object.entries(assignments).filter(([,v])=>v);
+  for(let i=0;i<entries.length;i++){
+    for(let j=i+1;j<entries.length;j++){
+      const [k1,n1] = entries[i], [k2,n2] = entries[j];
+      if(n1!==n2) continue;
+      const [,,s1,e1] = k1.split('|');
+      const [,,s2,e2] = k2.split('|');
+      if(overlaps(Number(s1),Number(e1),Number(s2),Number(e2))){
+        conflicts.push(`${n1} está escalado(a) duas vezes em horários que se cruzam (${fmt(Number(s1))}–${fmt(Number(e1))} e ${fmt(Number(s2))}–${fmt(Number(e2))})`);
+      }
+    }
+  }
+  if(conflicts.length){
+    banner.classList.add('show');
+    banner.innerHTML = '⚠️ <b>Confere isso aqui:</b><br>' + [...new Set(conflicts)].join('<br>');
+  } else {
+    banner.classList.remove('show');
+  }
+}
+
+function renderAll(){
+  renderPresence();
+  renderStats();
+  renderSlotGroup('pastelSlots', pastelSlots);
+  renderSlotGroup('touroSlots', touroSlots);
+  renderSlotGroup('algodaoSlots', algodaoSlots);
+  checkConflicts();
+}
+
+renderAll();
+</script>
+
+</body>
+</html>
